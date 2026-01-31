@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Я самый крутой</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #111 0%, #000 70%);
+      font-family: Arial, sans-serif;
+      color: white;
+      touch-action: manipulation;
+      transition: transform 0.08s linear;
+    }.bg-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14vw;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.06);
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+h1 {
+  position: relative;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  z-index: 2;
+  text-align: center;
+  padding: 0 12px;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.start {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.start button {
+  background: #ff0055;
+  border: none;
+  color: #fff;
+  padding: 18px 26px;
+  border-radius: 40px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.music-btn {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  background: #ff0055;
+  border: none;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 30px;
+  font-size: 16px;
+  cursor: pointer;
+  z-index: 3;
+}
+
+@media (max-width: 480px) {
+  .bg-text { font-size: 20vw; }
+}
+
+  </style>
+</head>
+<body>  <div class="bg-text" id="bg">Я самый крутой</div>
+  <h1>Я самый крутой 😎</h1>  <!-- Музыка (твой файл) -->  <audio id="phonk" loop playsinline crossorigin="anonymous">
+    <source src="SOSI DISS 2-001 (1).mp3" type="audio/mpeg">
+  </audio>  <div class="start" id="start">
+    <button>▶ Зайти с фонком</button>
+  </div><button class="music-btn" id="btn" hidden>⏸ Фонк</button>
+
+  <script>
+    const audio = document.getElementById('phonk');
+    const start = document.getElementById('start');
+    const btn = document.getElementById('btn');
+    const bg = document.getElementById('bg');
+
+    let ctx, analyser, data;
+
+    function setupAudio() {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaElementSource(audio);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      data = new Uint8Array(analyser.frequencyBinCount);
+      src.connect(analyser);
+      analyser.connect(ctx.destination);
+      animate();
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!analyser) return;
+      analyser.getByteFrequencyData(data);
+
+      // берём низкие частоты (бас)
+      let bass = 0;
+      for (let i = 0; i < 10; i++) bass += data[i];
+      bass /= 10;
+
+      const power = Math.min(bass / 180, 1);
+      const scale = 1 + power * 0.05;
+      const shakeX = (Math.random() - 0.5) * power * 10;
+      const shakeY = (Math.random() - 0.5) * power * 10;
+
+      document.body.style.transform = `translate(${shakeX}px, ${shakeY}px) scale(${scale})`;
+      bg.style.transform = `scale(${1 + power * 0.12})`;
+    }
+
+    start.addEventListener('click', async () => {
+      if (!ctx) setupAudio();
+      try { await audio.play(); } catch(e) {}
+      start.style.display = 'none';
+      btn.hidden = false;
+      btn.textContent = '⏸ Фонк';
+    });
+
+    btn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play();
+        btn.textContent = '⏸ Фонк';
+      } else {
+        audio.pause();
+        btn.textContent = '▶ Фонк';
+      }
+    });
+  </script></body>
+</html>
